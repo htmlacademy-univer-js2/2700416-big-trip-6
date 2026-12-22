@@ -19,12 +19,12 @@ const EVENT_TYPES = [
 
 const EMPTY_POINT = {
   type: 'flight',
-  base_price: 0,
-  date_from: null,
-  date_to: null,
+  'base_price': 0,
+  'date_from': null,
+  'date_to': null,
   destination: null,
   offers: [],
-  is_favorite: false
+  'is_favorite': false
 };
 
 function createTypesTemplate(currentType, formId) {

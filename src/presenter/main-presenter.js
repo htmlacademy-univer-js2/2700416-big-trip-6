@@ -39,7 +39,9 @@ export default class MainPresenter {
     const offers = this.#pointsModel.getOffersById(point.offers, point.type);
     const destinations = this.#pointsModel.destinations;
 
+    let pointComponent = null;
     let editFormComponent = null;
+    let escKeyDownHandler = null;
 
     const replaceFormToPoint = () => {
       if (!editFormComponent) {
@@ -53,7 +55,7 @@ export default class MainPresenter {
       document.removeEventListener('keydown', escKeyDownHandler);
     };
 
-    const escKeyDownHandler = (evt) => {
+    escKeyDownHandler = (evt) => {
       if (evt.key === 'Escape') {
         evt.preventDefault();
         replaceFormToPoint();
@@ -78,7 +80,7 @@ export default class MainPresenter {
       document.addEventListener('keydown', escKeyDownHandler);
     };
 
-    const pointComponent = new PointView({
+    pointComponent = new PointView({
       point,
       destination,
       offers,

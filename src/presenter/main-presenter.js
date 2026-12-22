@@ -1,8 +1,10 @@
 import EditFormView from '../view/edit-form-view.js';
+import EmptyListView from '../view/empty-list-view.js';
 import FilterView from '../view/filter-view.js';
 import PointView from '../view/point-view.js';
 import SortView from '../view/sort-view.js';
 import {render, replace} from '../framework/render.js';
+import {generateFilters} from '../utils/filter.js';
 
 export default class MainPresenter {
   #container = null;
@@ -16,18 +18,29 @@ export default class MainPresenter {
   }
 
   init() {
-    const filtersContainer = document.querySelector('.trip-controls__filters');
+    const filtersContainer = document.querySelector(
+      '.trip-controls__filters'
+    );
 
-    render(new FilterView(), filtersContainer);
+    const points = [...this.#pointsModel.points].sort(
+      (first, second) =>
+        new Date(first.date_from) - new Date(second.date_from)
+    );
+
+    const filters = generateFilters(points);
+
+    render(new FilterView({filters}), filtersContainer);
+
+    if (points.length === 0) {
+      render(new EmptyListView(), this.#container);
+      return;
+    }
+
     render(new SortView(), this.#container);
 
     this.#pointsContainer = document.createElement('ul');
     this.#pointsContainer.className = 'trip-events__list';
     this.#container.append(this.#pointsContainer);
-
-    const points = [...this.#pointsModel.points].sort(
-      (first, second) => new Date(first.date_from) - new Date(second.date_from)
-    );
 
     points.forEach((point) => {
       this.#renderPoint(point);

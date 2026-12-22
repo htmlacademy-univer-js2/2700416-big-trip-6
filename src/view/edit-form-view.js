@@ -1,4 +1,4 @@
-import {createElement} from '../render.js';
+import AbstractView from '../framework/view/abstract-view.js';
 import {
   formatFormDate,
   capitalize,
@@ -164,158 +164,178 @@ function createEditFormTemplate({
   );
 
   return `
-    <form class="event event--edit" action="#" method="post">
-      <header class="event__header">
+    <li class="trip-events__item">
+      <form class="event event--edit" action="#" method="post">
+        <header class="event__header">
 
-        <div class="event__type-wrapper">
-          <label
-            class="event__type event__type-btn"
-            for="event-type-toggle-${formId}">
-            <span class="visually-hidden">Choose event type</span>
-            <img
-              class="event__type-icon"
-              width="17"
-              height="17"
-              src="img/icons/${escapeHtml(type)}.png"
-              alt="Event type icon">
-          </label>
+          <div class="event__type-wrapper">
+            <label
+              class="event__type event__type-btn"
+              for="event-type-toggle-${formId}">
+              <span class="visually-hidden">Choose event type</span>
+              <img
+                class="event__type-icon"
+                width="17"
+                height="17"
+                src="img/icons/${escapeHtml(type)}.png"
+                alt="Event type icon">
+            </label>
 
-          <input
-            class="event__type-toggle visually-hidden"
-            id="event-type-toggle-${formId}"
-            type="checkbox">
+            <input
+              class="event__type-toggle visually-hidden"
+              id="event-type-toggle-${formId}"
+              type="checkbox">
 
-          <div class="event__type-list">
-            <fieldset class="event__type-group">
-              <legend class="visually-hidden">Event type</legend>
-              ${createTypesTemplate(type, formId)}
-            </fieldset>
+            <div class="event__type-list">
+              <fieldset class="event__type-group">
+                <legend class="visually-hidden">Event type</legend>
+                ${createTypesTemplate(type, formId)}
+              </fieldset>
+            </div>
           </div>
-        </div>
 
-        <div class="event__field-group event__field-group--destination">
-          <label
-            class="event__label event__type-output"
-            for="event-destination-${formId}">
-            ${capitalize(type)}
-          </label>
+          <div class="event__field-group event__field-group--destination">
+            <label
+              class="event__label event__type-output"
+              for="event-destination-${formId}">
+              ${capitalize(type)}
+            </label>
 
-          <input
-            class="event__input event__input--destination"
-            id="event-destination-${formId}"
-            type="text"
-            name="event-destination"
-            value="${escapeHtml(destination?.name)}"
-            list="destination-list-${formId}">
+            <input
+              class="event__input event__input--destination"
+              id="event-destination-${formId}"
+              type="text"
+              name="event-destination"
+              value="${escapeHtml(destination?.name)}"
+              list="destination-list-${formId}">
 
-          <datalist id="destination-list-${formId}">
-            ${createDestinationsTemplate(destinations)}
-          </datalist>
-        </div>
+            <datalist id="destination-list-${formId}">
+              ${createDestinationsTemplate(destinations)}
+            </datalist>
+          </div>
 
-        <div class="event__field-group event__field-group--time">
-          <label
-            class="visually-hidden"
-            for="event-start-time-${formId}">
-            From
-          </label>
+          <div class="event__field-group event__field-group--time">
+            <label
+              class="visually-hidden"
+              for="event-start-time-${formId}">
+              From
+            </label>
 
-          <input
-            class="event__input event__input--time"
-            id="event-start-time-${formId}"
-            type="text"
-            name="event-start-time"
-            value="${formatFormDate(dateFrom)}">
+            <input
+              class="event__input event__input--time"
+              id="event-start-time-${formId}"
+              type="text"
+              name="event-start-time"
+              value="${formatFormDate(dateFrom)}">
 
-          &mdash;
+            &mdash;
 
-          <label
-            class="visually-hidden"
-            for="event-end-time-${formId}">
-            To
-          </label>
+            <label
+              class="visually-hidden"
+              for="event-end-time-${formId}">
+              To
+            </label>
 
-          <input
-            class="event__input event__input--time"
-            id="event-end-time-${formId}"
-            type="text"
-            name="event-end-time"
-            value="${formatFormDate(dateTo)}">
-        </div>
+            <input
+              class="event__input event__input--time"
+              id="event-end-time-${formId}"
+              type="text"
+              name="event-end-time"
+              value="${formatFormDate(dateTo)}">
+          </div>
 
-        <div class="event__field-group event__field-group--price">
-          <label
-            class="event__label"
-            for="event-price-${formId}">
-            <span class="visually-hidden">Price</span>
-            &euro;
-          </label>
+          <div class="event__field-group event__field-group--price">
+            <label
+              class="event__label"
+              for="event-price-${formId}">
+              <span class="visually-hidden">Price</span>
+              &euro;
+            </label>
 
-          <input
-            class="event__input event__input--price"
-            id="event-price-${formId}"
-            type="text"
-            name="event-price"
-            value="${basePrice}">
-        </div>
+            <input
+              class="event__input event__input--price"
+              id="event-price-${formId}"
+              type="text"
+              name="event-price"
+              value="${basePrice}">
+          </div>
 
-        <button class="event__save-btn btn btn--blue" type="submit">
-          Save
-        </button>
-
-        <button class="event__reset-btn" type="reset">
-          ${isNew ? 'Cancel' : 'Delete'}
-        </button>
-
-        ${isNew ? '' : `
-          <button class="event__rollup-btn" type="button">
-            <span class="visually-hidden">Close event</span>
+          <button class="event__save-btn btn btn--blue" type="submit">
+            Save
           </button>
-        `}
-      </header>
 
-      ${offersTemplate || destinationTemplate ? `
-        <section class="event__details">
-          ${offersTemplate}
-          ${destinationTemplate}
-        </section>
-      ` : ''}
-    </form>
+          <button class="event__reset-btn" type="reset">
+            ${isNew ? 'Cancel' : 'Delete'}
+          </button>
+
+          ${isNew ? '' : `
+            <button class="event__rollup-btn" type="button">
+              <span class="visually-hidden">Close event</span>
+            </button>
+          `}
+        </header>
+
+        ${offersTemplate || destinationTemplate ? `
+          <section class="event__details">
+            ${offersTemplate}
+            ${destinationTemplate}
+          </section>
+        ` : ''}
+      </form>
+    </li>
   `;
 }
 
-export default class EditFormView {
+export default class EditFormView extends AbstractView {
+  #point = null;
+  #destinations = [];
+  #offers = [];
+  #isNew = false;
+  #handleFormSubmit = null;
+  #handleCloseClick = null;
+
   constructor({
     point = EMPTY_POINT,
     destinations = [],
     offers = [],
-    isNew = false
+    isNew = false,
+    onFormSubmit,
+    onCloseClick
   } = {}) {
-    this.point = point;
-    this.destinations = destinations;
-    this.offers = offers;
-    this.isNew = isNew;
-    this.element = null;
+    super();
+
+    this.#point = point;
+    this.#destinations = destinations;
+    this.#offers = offers;
+    this.#isNew = isNew;
+    this.#handleFormSubmit = onFormSubmit;
+    this.#handleCloseClick = onCloseClick;
+
+    this.element
+      .querySelector('form')
+      .addEventListener('submit', this.#formSubmitHandler);
+
+    this.element
+      .querySelector('.event__rollup-btn')
+      ?.addEventListener('click', this.#closeClickHandler);
   }
 
-  getTemplate() {
+  get template() {
     return createEditFormTemplate({
-      point: this.point,
-      destinations: this.destinations,
-      offers: this.offers,
-      isNew: this.isNew
+      point: this.#point,
+      destinations: this.#destinations,
+      offers: this.#offers,
+      isNew: this.#isNew
     });
   }
 
-  getElement() {
-    if (!this.element) {
-      this.element = createElement(this.getTemplate());
-    }
+  #formSubmitHandler = (evt) => {
+    evt.preventDefault();
+    this.#handleFormSubmit?.();
+  };
 
-    return this.element;
-  }
-
-  removeElement() {
-    this.element = null;
-  }
+  #closeClickHandler = (evt) => {
+    evt.preventDefault();
+    this.#handleCloseClick?.();
+  };
 }

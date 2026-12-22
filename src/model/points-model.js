@@ -3,30 +3,30 @@ import {mockDestinations} from '../mock/destinations.js';
 import {mockOffers} from '../mock/offers.js';
 
 export default class PointsModel {
-  points = getRandomPoints();
-  destinations = mockDestinations;
-  offers = mockOffers;
+  #points = getRandomPoints();
+  #destinations = mockDestinations;
+  #offers = mockOffers;
 
-  getPoints() {
-    return this.points;
+  get points() {
+    return this.#points;
   }
 
-  getDestinations() {
-    return this.destinations;
+  get destinations() {
+    return this.#destinations;
   }
 
-  getOffers() {
-    return this.offers;
+  get offers() {
+    return this.#offers;
   }
 
   getDestinationsById(id) {
-    return this.destinations.find(
+    return this.#destinations.find(
       (destination) => destination.id === id
     );
   }
 
   getOffersByType(type) {
-    return this.offers.find(
+    return this.#offers.find(
       (item) => item.type === type
     )?.offers ?? [];
   }

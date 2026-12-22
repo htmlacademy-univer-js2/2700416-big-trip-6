@@ -3,14 +3,14 @@ const CopyPlugin = require('copy-webpack-plugin');
 const HtmlPlugin = require('html-webpack-plugin');
 
 module.exports = {
-  entry: './src/main.js', 
+  entry: './src/main.js',
   output: {
-    filename: 'bundle.[contenthash].js', 
-    path: path.resolve(__dirname, 'build'), 
-    clean: true, 
+    filename: 'bundle.[contenthash].js',
+    path: path.resolve(__dirname, 'build'),
+    clean: true,
   },
-  devtool: 'source-map', 
-  plugins: [ 
+  devtool: 'source-map',
+  plugins: [
     new HtmlPlugin({
       template: 'public/index.html',
     }),
@@ -26,7 +26,7 @@ module.exports = {
     }),
   ],
   module: {
-    rules: [ 
+    rules: [
       {
         test: /\.js$/,
         exclude: /(node_modules)/,
@@ -36,6 +36,10 @@ module.exports = {
             presets: ['@babel/preset-env']
           },
         },
+      },
+      {
+        test: /\.css$/,
+        use: ['style-loader', 'css-loader'],
       },
     ],
   },

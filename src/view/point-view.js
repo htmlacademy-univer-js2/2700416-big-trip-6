@@ -1,4 +1,4 @@
-import {createElement} from '../render.js';
+import AbstractView from '../framework/view/abstract-view.js';
 import {
   formatDate,
   formatTime,
@@ -95,31 +95,35 @@ function createPointTemplate(point, destination, offers) {
   `;
 }
 
-export default class PointView {
-  constructor({point, destination, offers}) {
-    this.point = point;
-    this.destination = destination;
-    this.offers = offers;
-    this.element = null;
+export default class PointView extends AbstractView {
+  #point = null;
+  #destination = null;
+  #offers = [];
+  #handleEditClick = null;
+
+  constructor({point, destination, offers, onEditClick}) {
+    super();
+
+    this.#point = point;
+    this.#destination = destination;
+    this.#offers = offers;
+    this.#handleEditClick = onEditClick;
+
+    this.element
+      .querySelector('.event__rollup-btn')
+      .addEventListener('click', this.#editClickHandler);
   }
 
-  getTemplate() {
+  get template() {
     return createPointTemplate(
-      this.point,
-      this.destination,
-      this.offers
+      this.#point,
+      this.#destination,
+      this.#offers
     );
   }
 
-  getElement() {
-    if (!this.element) {
-      this.element = createElement(this.getTemplate());
-    }
-
-    return this.element;
-  }
-
-  removeElement() {
-    this.element = null;
-  }
+  #editClickHandler = (evt) => {
+    evt.preventDefault();
+    this.#handleEditClick();
+  };
 }

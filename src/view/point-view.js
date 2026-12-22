@@ -52,7 +52,7 @@ export default class PointView {
         return this.element;
     }
 
-    removeElement(){a
+    removeElement(){
         this.element = null;
     }
 }

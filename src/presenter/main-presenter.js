@@ -1,110 +1,47 @@
-import CreateFormView from "../view/create-form-view.js";
-import EditFormView from "../view/edit-form-view.js";
-import FilterView from "../view/filter-view.js";
-import PointView from "../view/point-view.js";
-import SortView from "../view/sort-view.js";
-import PointsModel from "../model/points-model.js";
+import CreateFormView from '../view/create-form-view.js';
+import EditFormView from '../view/edit-form-view.js';
+import FilterView from '../view/filter-view.js';
+import PointView from '../view/point-view.js';
+import SortView from '../view/sort-view.js';
+import PointsModel from '../model/points-model.js';
 
-import { render, RenderPosition } from "../render.js";
+import {render} from '../render.js';
 
-const TRIP_EVENTS_CONTAINER_SELECTOR = '.trip-events';
+const POINT_COUNT = 3;
 
 export default class MainPresenter {
-  constructor({ container }) {
+  constructor({container}) {
     this.container = container;
-    this.pointsModel = new PointsModel(); 
-    
-    this.components = {
-      sort: null,
-      filter: null,
-      editForm: null,
-      createForm: null,
-      points: []
-    };
-    
-    this.renderPoints = this.renderPoints.bind(this);
-    this.clearPoints = this.clearPoints.bind(this);
+    this.pointsModel = new PointsModel();
   }
 
   init() {
-    this.renderFilters();
-    this.renderSort();
-    this.renderEditForm(); 
-    this.renderCreateForm();
-    this.renderPoints(); 
-  }
+    const filtersContainer = document.querySelector(
+      '.trip-controls__filters'
+    );
 
-  renderFilters() {
-    const filterView = new FilterView();
-    render(filterView, this.container, RenderPosition.AFTERBEGIN);
-    this.components.filter = filterView;
-  }
+    render(new FilterView(), filtersContainer);
+    render(new SortView(), this.container);
 
-  renderSort() {
-    const sortView = new SortView();
-    render(sortView, this.container, RenderPosition.BEFOREEND);
-    this.components.sort = sortView;
-  }
+    const pointsContainer = document.createElement('ul');
+    pointsContainer.className = 'trip-events__list';
 
-  renderEditForm() {
-    const editFormView = new EditFormView();
-    render(editFormView, this.container, RenderPosition.BEFOREEND);
-    this.components.editForm = editFormView;
-  }
+    this.container.append(pointsContainer);
 
-  renderCreateForm() {
-    const createFormView = new CreateFormView();
-    render(createFormView, this.container, RenderPosition.BEFOREEND);
-    this.components.createForm = createFormView;
-  }
+    const editFormItem = document.createElement('li');
+    editFormItem.className = 'trip-events__item';
 
-  renderPoints() {
-    const points = this.pointsModel.getPoints();
-    
-    const pointsContainer = this.findPointsContainer();
-    
-    points.forEach((point, index) => {
-      const pointView = new PointView(point, index);
-      render(pointView, pointsContainer, RenderPosition.BEFOREEND);
-      this.components.points.push(pointView);
-    });
-  }
+    pointsContainer.append(editFormItem);
+    render(new EditFormView(), editFormItem);
 
-  findPointsContainer() {
-    const pointsContainer = document.querySelector(TRIP_EVENTS_CONTAINER_SELECTOR);
-    
-    if (pointsContainer) {
-      return pointsContainer;
+    for (let i = 0; i < POINT_COUNT; i++) {
+      render(new PointView(), pointsContainer);
     }
 
-    const newContainer = document.createElement('ul');
-    newContainer.className = 'trip-events__list';
-    render(newContainer, this.container, RenderPosition.BEFOREEND);
-    return newContainer;
-  }
+    const createFormItem = document.createElement('li');
+    createFormItem.className = 'trip-events__item';
 
-  clearPoints() {
-    this.components.points.forEach(point => {
-      point.removeElement();
-    });
-    this.components.points = [];
-  }
-
-  updatePoints() {
-    this.clearPoints();
-    this.renderPoints();
-  }
-
-  getPointById(pointId) {
-    const points = this.pointsModel.getPoints();
-    return points.find(point => point.id === pointId);
-  }
-
-  getDestinationById(destinationId) {
-    return this.pointsModel.getDestinationsById(destinationId);
-  }
-
-  getOffersByIds(offerIds, type) {
-    return this.pointsModel.getOffersById(offerIds, type);
+    pointsContainer.append(createFormItem);
+    render(new CreateFormView(), createFormItem);
   }
 }

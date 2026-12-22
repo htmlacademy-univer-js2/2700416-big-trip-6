@@ -1,5 +1,4 @@
 const mockDestinations = [
-    [
   {
     "id": "c0451e23-a675-4244-b1cb-5eb0f39ca21c",
     "description": "Rotterdam - with an embankment of a mighty river as a centre of attraction",
@@ -175,7 +174,6 @@ const mockDestinations = [
     "name": "Munich",
     "pictures": []
   }
-]
 ];
 
 export {mockDestinations};

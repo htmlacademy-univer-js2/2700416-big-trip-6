@@ -1,5 +1,4 @@
 const mockOffers = [    
-    [
   {
     "type": "taxi",
     "offers": [
@@ -204,7 +203,6 @@ const mockOffers = [
       }
     ]
   }
-]
 ];
 
 export {mockOffers};

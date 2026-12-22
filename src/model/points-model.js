@@ -2,26 +2,38 @@ import {getRandomPoints} from '../mock/points.js';
 import {mockDestinations} from '../mock/destinations.js';
 import {mockOffers} from '../mock/offers.js';
 
-export default class poitsModel {
-    points = getRandomPoints;
-    destinations = mockDestinations;  
-    offers = mockOffers;
+export default class PointsModel {
+  points = getRandomPoints();
+  destinations = mockDestinations;
+  offers = mockOffers;
 
-    getPoints = () => this.points;
-    getDestinations = () => this.destinations;
-    getOffers = () => this.offers;
+  getPoints() {
+    return this.points;
+  }
 
-    getDestinationsById(id) {
-        const allDestinations = this.getDestinations();
-        return allDestinations.find((item) => item.id === id);
-    }
+  getDestinations() {
+    return this.destinations;
+  }
 
-    getOffersByType(type) {
-        const allOffers = this.getOffers();
-        return allOffers.find((type) => item.type === type);
-    }
-    getOffersById(itemsId, type) {
-        const offersType = this.getOffersByType(type);
-        return offersType.offers.filter((item) => itemsId.find((id) => item.id === id));
-    }
+  getOffers() {
+    return this.offers;
+  }
+
+  getDestinationsById(id) {
+    return this.destinations.find(
+      (destination) => destination.id === id
+    );
+  }
+
+  getOffersByType(type) {
+    return this.offers.find(
+      (item) => item.type === type
+    )?.offers ?? [];
+  }
+
+  getOffersById(itemsId, type) {
+    return this.getOffersByType(type).filter(
+      (item) => itemsId.includes(item.id)
+    );
+  }
 }

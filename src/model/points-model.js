@@ -36,4 +36,10 @@ export default class PointsModel {
       (item) => itemsId.includes(item.id)
     );
   }
+
+  updatePoint(updatedPoint) {
+    this.#points = this.#points.map((point) =>
+      point.id === updatedPoint.id ? updatedPoint : point
+    );
+  }
 }

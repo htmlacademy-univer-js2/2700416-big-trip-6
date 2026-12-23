@@ -1,0 +1,119 @@
+import PointView from '../view/point-view.js';
+import EditFormView from '../view/edit-form-view.js';
+import {render, replace, remove} from '../framework/render.js';
+
+export default class PointPresenter {
+  #container = null;
+  #pointsModel = null;
+  #point = null;
+  #pointComponent = null;
+  #editFormComponent = null;
+  #handleDataChange = null;
+  #handleModeChange = null;
+
+  constructor({
+    container,
+    pointsModel,
+    onDataChange,
+    onModeChange
+  }) {
+    this.#container = container;
+    this.#pointsModel = pointsModel;
+    this.#handleDataChange = onDataChange;
+    this.#handleModeChange = onModeChange;
+  }
+
+  init(point) {
+    this.resetView();
+
+    this.#point = point;
+
+    const previousPointComponent = this.#pointComponent;
+
+    this.#pointComponent = new PointView({
+      point: this.#point,
+      destination: this.#pointsModel.getDestinationsById(
+        this.#point.destination
+      ),
+      offers: this.#pointsModel.getOffersById(
+        this.#point.offers,
+        this.#point.type
+      ),
+      onEditClick: this.#editClickHandler,
+      onFavoriteClick: this.#favoriteClickHandler
+    });
+
+    if (previousPointComponent === null) {
+      render(this.#pointComponent, this.#container);
+      return;
+    }
+
+    replace(this.#pointComponent, previousPointComponent);
+    remove(previousPointComponent);
+  }
+
+  resetView() {
+    if (this.#editFormComponent !== null) {
+      this.#replaceFormToPoint();
+    }
+  }
+
+  #replacePointToForm() {
+    this.#handleModeChange();
+
+    this.#editFormComponent = new EditFormView({
+      point: this.#point,
+      destinations: this.#pointsModel.destinations,
+      offers: this.#pointsModel.getOffersByType(
+        this.#point.type
+      ),
+      onFormSubmit: this.#formSubmitHandler,
+      onCloseClick: this.#closeClickHandler
+    });
+
+    replace(this.#editFormComponent, this.#pointComponent);
+
+    document.addEventListener(
+      'keydown',
+      this.#escKeyDownHandler
+    );
+  }
+
+  #replaceFormToPoint() {
+    replace(this.#pointComponent, this.#editFormComponent);
+
+    remove(this.#editFormComponent);
+    this.#editFormComponent = null;
+
+    document.removeEventListener(
+      'keydown',
+      this.#escKeyDownHandler
+    );
+  }
+
+  #editClickHandler = () => {
+    this.#replacePointToForm();
+  };
+
+  #favoriteClickHandler = () => {
+    this.#handleDataChange({
+      ...this.#point,
+      'is_favorite': !this.#point.is_favorite
+    });
+  };
+
+  #formSubmitHandler = () => {
+    this.#replaceFormToPoint();
+  };
+
+  #closeClickHandler = () => {
+    this.#replaceFormToPoint();
+  };
+
+  #escKeyDownHandler = (evt) => {
+    if (evt.key === 'Escape') {
+      evt.preventDefault();
+      this.#replaceFormToPoint();
+    }
+  };
+}

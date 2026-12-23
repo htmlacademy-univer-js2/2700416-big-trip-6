@@ -1,3 +1,5 @@
+import dayjs from 'dayjs';
+
 const SortType = {
   DAY: 'sort-day',
   EVENT: 'sort-event',
@@ -7,11 +9,11 @@ const SortType = {
 };
 
 function sortByDay(first, second) {
-  return new Date(first.date_from) - new Date(second.date_from);
+  return dayjs(first.date_from).diff(dayjs(second.date_from));
 }
 
 function getPointDuration(point) {
-  return new Date(point.date_to) - new Date(point.date_from);
+  return dayjs(point.date_to).diff(dayjs(point.date_from));
 }
 
 function sortByTime(first, second) {

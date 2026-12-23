@@ -1,9 +1,18 @@
 import AbstractStatefulView from '../framework/view/abstract-stateful-view.js';
+import flatpickr from 'flatpickr';
 import {
   formatFormDate,
   capitalize,
   escapeHtml
 } from '../utils.js';
+import 'flatpickr/dist/flatpickr.min.css';
+
+const DATE_PICKER_OPTIONS = {
+  enableTime: true,
+  dateFormat: 'd/m/y H:i',
+  'time_24hr': true,
+  disableMobile: true
+};
 
 const EVENT_TYPES = [
   'taxi',
@@ -293,6 +302,8 @@ export default class EditFormView extends AbstractStatefulView {
   #isNew = false;
   #handleFormSubmit = null;
   #handleCloseClick = null;
+  #startDatePicker = null;
+  #endDatePicker = null;
 
   constructor({
     point = EMPTY_POINT,
@@ -340,6 +351,16 @@ export default class EditFormView extends AbstractStatefulView {
     });
   }
 
+  removeElement() {
+    this.#startDatePicker?.destroy();
+    this.#endDatePicker?.destroy();
+
+    this.#startDatePicker = null;
+    this.#endDatePicker = null;
+
+    super.removeElement();
+  }
+
   _restoreHandlers() {
     this.element
       .querySelector('form')
@@ -366,16 +387,42 @@ export default class EditFormView extends AbstractStatefulView {
       ?.addEventListener('change', this.#offerChangeHandler);
 
     this.element
-      .querySelector('[name="event-start-time"]')
-      .addEventListener('input', this.#startDateInputHandler);
-
-    this.element
-      .querySelector('[name="event-end-time"]')
-      .addEventListener('input', this.#endDateInputHandler);
-
-    this.element
       .querySelector('.event__input--price')
       .addEventListener('input', this.#priceInputHandler);
+
+    this.#setDatePickers();
+  }
+
+  #setDatePickers() {
+    const {point} = this._state;
+
+    this.#startDatePicker = flatpickr(
+      this.element.querySelector('[name="event-start-time"]'),
+      {
+        ...DATE_PICKER_OPTIONS,
+        defaultDate: point.date_from
+          ? new Date(point.date_from)
+          : undefined,
+        maxDate: point.date_to
+          ? new Date(point.date_to)
+          : undefined,
+        onChange: this.#startDateChangeHandler
+      }
+    );
+
+    this.#endDatePicker = flatpickr(
+      this.element.querySelector('[name="event-end-time"]'),
+      {
+        ...DATE_PICKER_OPTIONS,
+        defaultDate: point.date_to
+          ? new Date(point.date_to)
+          : undefined,
+        minDate: point.date_from
+          ? new Date(point.date_from)
+          : undefined,
+        onChange: this.#endDateChangeHandler
+      }
+    );
   }
 
   #typeChangeHandler = (evt) => {
@@ -436,16 +483,36 @@ export default class EditFormView extends AbstractStatefulView {
     });
   };
 
-  #startDateInputHandler = (evt) => {
+  #startDateChangeHandler = ([selectedDate], dateString) => {
+    if (!selectedDate) {
+      return;
+    }
+
     this._setState({
-      startDateInput: evt.target.value
+      point: {
+        ...this._state.point,
+        'date_from': selectedDate.toISOString()
+      },
+      startDateInput: dateString
     });
+
+    this.#endDatePicker.set('minDate', selectedDate);
   };
 
-  #endDateInputHandler = (evt) => {
+  #endDateChangeHandler = ([selectedDate], dateString) => {
+    if (!selectedDate) {
+      return;
+    }
+
     this._setState({
-      endDateInput: evt.target.value
+      point: {
+        ...this._state.point,
+        'date_to': selectedDate.toISOString()
+      },
+      endDateInput: dateString
     });
+
+    this.#startDatePicker.set('maxDate', selectedDate);
   };
 
   #priceInputHandler = (evt) => {

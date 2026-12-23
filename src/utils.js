@@ -1,3 +1,14 @@
+import dayjs from 'dayjs';
+import duration from 'dayjs/plugin/duration';
+
+dayjs.extend(duration);
+
+const DateFormat = {
+  DAY: 'MMM DD',
+  TIME: 'HH:mm',
+  FORM: 'DD/MM/YY HH:mm'
+};
+
 function getRandomArrayElements(array, count) {
   const arrayCopy = [...array];
   const result = [];
@@ -15,43 +26,24 @@ function getRandomArrayElements(array, count) {
 }
 
 function formatDate(value) {
-  return new Date(value).toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric'
-  }).toUpperCase();
+  return dayjs(value).format(DateFormat.DAY).toUpperCase();
 }
 
 function formatTime(value) {
-  return new Date(value).toLocaleTimeString('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
+  return dayjs(value).format(DateFormat.TIME);
 }
 
 function formatFormDate(value) {
-  if (!value) {
-    return '';
-  }
-
-  const date = new Date(value);
-
-  const formattedDate = date.toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: '2-digit',
-    year: '2-digit'
-  });
-
-  return `${formattedDate} ${formatTime(value)}`;
+  return value ? dayjs(value).format(DateFormat.FORM) : '';
 }
 
 function getDuration(dateFrom, dateTo) {
-  const totalMinutes = Math.floor(
-    (new Date(dateTo) - new Date(dateFrom)) / 60000
-  );
+  const difference = dayjs(dateTo).diff(dayjs(dateFrom));
+  const eventDuration = dayjs.duration(difference);
 
-  const days = Math.floor(totalMinutes / 1440);
-  const hours = Math.floor((totalMinutes % 1440) / 60);
-  const minutes = totalMinutes % 60;
+  const days = Math.floor(eventDuration.asDays());
+  const hours = eventDuration.hours();
+  const minutes = eventDuration.minutes();
 
   const pad = (value) => String(value).padStart(2, '0');
 

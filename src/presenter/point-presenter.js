@@ -72,9 +72,7 @@ export default class PointPresenter {
     this.#editFormComponent = new EditFormView({
       point: this.#point,
       destinations: this.#pointsModel.destinations,
-      offers: this.#pointsModel.getOffersByType(
-        this.#point.type
-      ),
+      offers: this.#pointsModel.offers,
       onFormSubmit: this.#formSubmitHandler,
       onCloseClick: this.#closeClickHandler
     });

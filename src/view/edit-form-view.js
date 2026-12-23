@@ -1,4 +1,4 @@
-import AbstractView from '../framework/view/abstract-view.js';
+import AbstractStatefulView from '../framework/view/abstract-stateful-view.js';
 import {
   formatFormDate,
   capitalize,
@@ -41,7 +41,7 @@ function createTypesTemplate(currentType, formId) {
       <label
         class="event__type-label event__type-label--${type}"
         for="event-type-${type}-${formId}">
-        ${capitalize(type)}
+        ${escapeHtml(capitalize(type))}
       </label>
     </div>
   `).join('');
@@ -136,13 +136,14 @@ function createEditFormTemplate({
   point,
   destinations,
   offers,
-  isNew
+  isNew,
+  startDateInput,
+  endDateInput,
+  priceInput,
+  destinationInput
 }) {
   const {
     type,
-    base_price: basePrice,
-    date_from: dateFrom,
-    date_to: dateTo,
     destination: destinationId,
     offers: selectedOffers
   } = point;
@@ -198,7 +199,7 @@ function createEditFormTemplate({
             <label
               class="event__label event__type-output"
               for="event-destination-${formId}">
-              ${capitalize(type)}
+              ${escapeHtml(capitalize(type))}
             </label>
 
             <input
@@ -206,7 +207,7 @@ function createEditFormTemplate({
               id="event-destination-${formId}"
               type="text"
               name="event-destination"
-              value="${escapeHtml(destination?.name)}"
+              value="${escapeHtml(destinationInput)}"
               list="destination-list-${formId}">
 
             <datalist id="destination-list-${formId}">
@@ -226,7 +227,7 @@ function createEditFormTemplate({
               id="event-start-time-${formId}"
               type="text"
               name="event-start-time"
-              value="${formatFormDate(dateFrom)}">
+              value="${escapeHtml(startDateInput)}">
 
             &mdash;
 
@@ -241,7 +242,7 @@ function createEditFormTemplate({
               id="event-end-time-${formId}"
               type="text"
               name="event-end-time"
-              value="${formatFormDate(dateTo)}">
+              value="${escapeHtml(endDateInput)}">
           </div>
 
           <div class="event__field-group event__field-group--price">
@@ -257,7 +258,7 @@ function createEditFormTemplate({
               id="event-price-${formId}"
               type="text"
               name="event-price"
-              value="${basePrice}">
+              value="${escapeHtml(priceInput)}">
           </div>
 
           <button class="event__save-btn btn btn--blue" type="submit">
@@ -286,8 +287,7 @@ function createEditFormTemplate({
   `;
 }
 
-export default class EditFormView extends AbstractView {
-  #point = null;
+export default class EditFormView extends AbstractStatefulView {
   #destinations = [];
   #offers = [];
   #isNew = false;
@@ -304,13 +304,43 @@ export default class EditFormView extends AbstractView {
   } = {}) {
     super();
 
-    this.#point = point;
     this.#destinations = destinations;
     this.#offers = offers;
     this.#isNew = isNew;
     this.#handleFormSubmit = onFormSubmit;
     this.#handleCloseClick = onCloseClick;
 
+    const destination = this.#destinations.find(
+      (item) => item.id === point.destination
+    );
+
+    this._setState({
+      point,
+      startDateInput: formatFormDate(point.date_from),
+      endDateInput: formatFormDate(point.date_to),
+      priceInput: String(point.base_price),
+      destinationInput: destination?.name ?? ''
+    });
+
+    this._restoreHandlers();
+  }
+
+  get template() {
+    const {point} = this._state;
+
+    const availableOffers = this.#offers.find(
+      (item) => item.type === point.type
+    )?.offers ?? [];
+
+    return createEditFormTemplate({
+      ...this._state,
+      destinations: this.#destinations,
+      offers: availableOffers,
+      isNew: this.#isNew
+    });
+  }
+
+  _restoreHandlers() {
     this.element
       .querySelector('form')
       .addEventListener('submit', this.#formSubmitHandler);
@@ -318,16 +348,111 @@ export default class EditFormView extends AbstractView {
     this.element
       .querySelector('.event__rollup-btn')
       ?.addEventListener('click', this.#closeClickHandler);
+
+    this.element
+      .querySelector('.event__type-group')
+      .addEventListener('change', this.#typeChangeHandler);
+
+    this.element
+      .querySelector('.event__input--destination')
+      .addEventListener('change', this.#destinationChangeHandler);
+
+    this.element
+      .querySelector('.event__input--destination')
+      .addEventListener('input', this.#destinationInputHandler);
+
+    this.element
+      .querySelector('.event__available-offers')
+      ?.addEventListener('change', this.#offerChangeHandler);
+
+    this.element
+      .querySelector('[name="event-start-time"]')
+      .addEventListener('input', this.#startDateInputHandler);
+
+    this.element
+      .querySelector('[name="event-end-time"]')
+      .addEventListener('input', this.#endDateInputHandler);
+
+    this.element
+      .querySelector('.event__input--price')
+      .addEventListener('input', this.#priceInputHandler);
   }
 
-  get template() {
-    return createEditFormTemplate({
-      point: this.#point,
-      destinations: this.#destinations,
-      offers: this.#offers,
-      isNew: this.#isNew
+  #typeChangeHandler = (evt) => {
+    this.updateElement({
+      point: {
+        ...this._state.point,
+        type: evt.target.value,
+        offers: []
+      }
     });
-  }
+  };
+
+  #destinationChangeHandler = (evt) => {
+    const destination = this.#destinations.find(
+      (item) => item.name === evt.target.value
+    );
+
+    if (!destination) {
+      const currentDestination = this.#destinations.find(
+        (item) => item.id === this._state.point.destination
+      );
+
+      this.updateElement({
+        destinationInput: currentDestination?.name ?? ''
+      });
+
+      return;
+    }
+
+    this.updateElement({
+      point: {
+        ...this._state.point,
+        destination: destination.id
+      },
+      destinationInput: destination.name
+    });
+  };
+
+  #destinationInputHandler = (evt) => {
+    this._setState({
+      destinationInput: evt.target.value
+    });
+  };
+
+  #offerChangeHandler = (evt) => {
+    const {value, checked} = evt.target;
+    const selectedOffers = this._state.point.offers;
+
+    const offers = checked
+      ? [...selectedOffers, value]
+      : selectedOffers.filter((id) => id !== value);
+
+    this._setState({
+      point: {
+        ...this._state.point,
+        offers
+      }
+    });
+  };
+
+  #startDateInputHandler = (evt) => {
+    this._setState({
+      startDateInput: evt.target.value
+    });
+  };
+
+  #endDateInputHandler = (evt) => {
+    this._setState({
+      endDateInput: evt.target.value
+    });
+  };
+
+  #priceInputHandler = (evt) => {
+    this._setState({
+      priceInput: evt.target.value
+    });
+  };
 
   #formSubmitHandler = (evt) => {
     evt.preventDefault();

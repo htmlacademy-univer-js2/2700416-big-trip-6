@@ -1,6 +1,7 @@
 import AbstractView from '../framework/view/abstract-view.js';
+import {SortType} from '../utils/sort.js';
 
-function createSortTemplate() {
+function createSortTemplate(currentSortType) {
   return `
     <form class="trip-events__trip-sort trip-sort"
       action="#" method="get">
@@ -9,7 +10,8 @@ function createSortTemplate() {
         <input id="sort-day"
           class="trip-sort__input visually-hidden"
           type="radio" name="trip-sort"
-          value="sort-day" checked>
+          value="${SortType.DAY}"
+          ${currentSortType === SortType.DAY ? 'checked' : ''}>
         <label class="trip-sort__btn"
           for="sort-day">Day</label>
       </div>
@@ -18,7 +20,7 @@ function createSortTemplate() {
         <input id="sort-event"
           class="trip-sort__input visually-hidden"
           type="radio" name="trip-sort"
-          value="sort-event" disabled>
+          value="${SortType.EVENT}" disabled>
         <label class="trip-sort__btn"
           for="sort-event">Event</label>
       </div>
@@ -27,7 +29,8 @@ function createSortTemplate() {
         <input id="sort-time"
           class="trip-sort__input visually-hidden"
           type="radio" name="trip-sort"
-          value="sort-time">
+          value="${SortType.TIME}"
+          ${currentSortType === SortType.TIME ? 'checked' : ''}>
         <label class="trip-sort__btn"
           for="sort-time">Time</label>
       </div>
@@ -36,7 +39,8 @@ function createSortTemplate() {
         <input id="sort-price"
           class="trip-sort__input visually-hidden"
           type="radio" name="trip-sort"
-          value="sort-price">
+          value="${SortType.PRICE}"
+          ${currentSortType === SortType.PRICE ? 'checked' : ''}>
         <label class="trip-sort__btn"
           for="sort-price">Price</label>
       </div>
@@ -45,7 +49,7 @@ function createSortTemplate() {
         <input id="sort-offer"
           class="trip-sort__input visually-hidden"
           type="radio" name="trip-sort"
-          value="sort-offer" disabled>
+          value="${SortType.OFFER}" disabled>
         <label class="trip-sort__btn"
           for="sort-offer">Offers</label>
       </div>
@@ -55,7 +59,26 @@ function createSortTemplate() {
 }
 
 export default class SortView extends AbstractView {
-  get template() {
-    return createSortTemplate();
+  #currentSortType = null;
+  #handleSortTypeChange = null;
+
+  constructor({currentSortType, onSortTypeChange}) {
+    super();
+
+    this.#currentSortType = currentSortType;
+    this.#handleSortTypeChange = onSortTypeChange;
+
+    this.element.addEventListener(
+      'change',
+      this.#sortTypeChangeHandler
+    );
   }
+
+  get template() {
+    return createSortTemplate(this.#currentSortType);
+  }
+
+  #sortTypeChangeHandler = (evt) => {
+    this.#handleSortTypeChange(evt.target.value);
+  };
 }

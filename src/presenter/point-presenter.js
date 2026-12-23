@@ -58,6 +58,14 @@ export default class PointPresenter {
     }
   }
 
+  destroy() {
+    this.resetView();
+
+    remove(this.#pointComponent);
+
+    this.#pointComponent = null;
+  }
+
   #replacePointToForm() {
     this.#handleModeChange();
 

@@ -1,8 +1,7 @@
 import AbstractView from '../framework/view/abstract-view.js';
-import {FilterType} from '../utils/filter.js';
 import {capitalize} from '../utils.js';
 
-function createFilterItemTemplate({type, count}) {
+function createFilterItemTemplate({type, count}, currentFilter) {
   return `
     <div class="trip-filters__filter">
       <input id="filter-${type}"
@@ -10,7 +9,7 @@ function createFilterItemTemplate({type, count}) {
         type="radio"
         name="trip-filter"
         value="${type}"
-        ${type === FilterType.EVERYTHING ? 'checked' : ''}
+        ${type === currentFilter ? 'checked' : ''}
         ${count === 0 ? 'disabled' : ''}>
       <label class="trip-filters__filter-label"
         for="filter-${type}">${capitalize(type)}</label>
@@ -18,10 +17,12 @@ function createFilterItemTemplate({type, count}) {
   `;
 }
 
-function createFilterTemplate(filters) {
+function createFilterTemplate(filters, currentFilter) {
   return `
     <form class="trip-filters" action="#" method="get">
-      ${filters.map(createFilterItemTemplate).join('')}
+      ${filters.map((item) =>
+    createFilterItemTemplate(item, currentFilter)
+  ).join('')}
 
       <button class="visually-hidden" type="submit">
         Accept filter
@@ -32,13 +33,30 @@ function createFilterTemplate(filters) {
 
 export default class FilterView extends AbstractView {
   #filters = [];
+  #currentFilter = null;
+  #handleFilterTypeChange = null;
 
-  constructor({filters}) {
+  constructor({filters, currentFilter, onFilterTypeChange}) {
     super();
+
     this.#filters = filters;
+    this.#currentFilter = currentFilter;
+    this.#handleFilterTypeChange = onFilterTypeChange;
+
+    this.element.addEventListener(
+      'change',
+      this.#filterTypeChangeHandler
+    );
   }
 
   get template() {
-    return createFilterTemplate(this.#filters);
+    return createFilterTemplate(
+      this.#filters,
+      this.#currentFilter
+    );
   }
+
+  #filterTypeChangeHandler = (evt) => {
+    this.#handleFilterTypeChange(evt.target.value);
+  };
 }

@@ -1,6 +1,7 @@
 import PointView from '../view/point-view.js';
 import EditFormView from '../view/edit-form-view.js';
 import {render, replace, remove} from '../framework/render.js';
+import {UserAction, UpdateType} from '../const.js';
 
 export default class PointPresenter {
   #container = null;
@@ -74,7 +75,8 @@ export default class PointPresenter {
       destinations: this.#pointsModel.destinations,
       offers: this.#pointsModel.offers,
       onFormSubmit: this.#formSubmitHandler,
-      onCloseClick: this.#closeClickHandler
+      onCloseClick: this.#closeClickHandler,
+      onDeleteClick: this.#deleteClickHandler
     });
 
     replace(this.#editFormComponent, this.#pointComponent);
@@ -102,14 +104,30 @@ export default class PointPresenter {
   };
 
   #favoriteClickHandler = () => {
-    this.#handleDataChange({
-      ...this.#point,
-      'is_favorite': !this.#point.is_favorite
-    });
+    this.#handleDataChange(
+      UserAction.UPDATE_POINT,
+      UpdateType.PATCH,
+      {
+        ...this.#point,
+        'is_favorite': !this.#point.is_favorite
+      }
+    );
   };
 
-  #formSubmitHandler = () => {
-    this.#replaceFormToPoint();
+  #formSubmitHandler = (updatedPoint) => {
+    this.#handleDataChange(
+      UserAction.UPDATE_POINT,
+      UpdateType.MINOR,
+      updatedPoint
+    );
+  };
+
+  #deleteClickHandler = () => {
+    this.#handleDataChange(
+      UserAction.DELETE_POINT,
+      UpdateType.MINOR,
+      this.#point
+    );
   };
 
   #closeClickHandler = () => {

@@ -267,6 +267,9 @@ function createEditFormTemplate({
               id="event-price-${formId}"
               type="text"
               name="event-price"
+              inputmode="numeric"
+              pattern="[0-9]+"
+              required
               value="${escapeHtml(priceInput)}">
           </div>
 
@@ -302,6 +305,7 @@ export default class EditFormView extends AbstractStatefulView {
   #isNew = false;
   #handleFormSubmit = null;
   #handleCloseClick = null;
+  #handleDeleteClick = null;
   #startDatePicker = null;
   #endDatePicker = null;
 
@@ -311,7 +315,8 @@ export default class EditFormView extends AbstractStatefulView {
     offers = [],
     isNew = false,
     onFormSubmit,
-    onCloseClick
+    onCloseClick,
+    onDeleteClick
   } = {}) {
     super();
 
@@ -320,6 +325,7 @@ export default class EditFormView extends AbstractStatefulView {
     this.#isNew = isNew;
     this.#handleFormSubmit = onFormSubmit;
     this.#handleCloseClick = onCloseClick;
+    this.#handleDeleteClick = onDeleteClick;
 
     const destination = this.#destinations.find(
       (item) => item.id === point.destination
@@ -369,6 +375,10 @@ export default class EditFormView extends AbstractStatefulView {
     this.element
       .querySelector('.event__rollup-btn')
       ?.addEventListener('click', this.#closeClickHandler);
+
+    this.element
+      .querySelector('.event__reset-btn')
+      .addEventListener('click', this.#resetClickHandler);
 
     this.element
       .querySelector('.event__type-group')
@@ -516,14 +526,53 @@ export default class EditFormView extends AbstractStatefulView {
   };
 
   #priceInputHandler = (evt) => {
+    const value = evt.target.value.replace(/\D/g, '');
+
+    evt.target.value = value;
+
     this._setState({
-      priceInput: evt.target.value
+      priceInput: value
     });
   };
 
   #formSubmitHandler = (evt) => {
     evt.preventDefault();
-    this.#handleFormSubmit?.();
+
+    const {point, priceInput, destinationInput} = this._state;
+    const price = Number(priceInput);
+
+    const destination = this.#destinations.find(
+      (item) => item.name === destinationInput
+    );
+
+    if (
+      !destination ||
+      !Number.isSafeInteger(price) ||
+      price <= 0 ||
+      !point.date_from ||
+      !point.date_to ||
+      new Date(point.date_from) > new Date(point.date_to)
+    ) {
+      this.shake();
+      return;
+    }
+
+    this.#handleFormSubmit?.({
+      ...point,
+      destination: destination.id,
+      'base_price': price
+    });
+  };
+
+  #resetClickHandler = (evt) => {
+    evt.preventDefault();
+
+    if (this.#isNew) {
+      this.#handleCloseClick?.();
+      return;
+    }
+
+    this.#handleDeleteClick?.(this._state.point);
   };
 
   #closeClickHandler = (evt) => {

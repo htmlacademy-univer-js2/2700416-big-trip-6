@@ -45,10 +45,7 @@ function createPointTemplate(point, destination, offers) {
             alt="Event type icon">
         </div>
 
-        <h3 class="event__title">
-          ${escapeHtml(capitalize(type))}
-          ${escapeHtml(destination?.name)}
-        </h3>
+        <h3 class="event__title">${escapeHtml(capitalize(type))} ${escapeHtml(destination?.name)}</h3>
 
         <div class="event__schedule">
           <p class="event__time">

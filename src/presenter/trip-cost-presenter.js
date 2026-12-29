@@ -69,17 +69,10 @@ export default class TripCostPresenter {
 
   #getTripDates(points) {
     const startDate = dayjs(points[0].dateFrom);
-
-    const endDate = dayjs(
-      points[points.length - 1].dateTo
-    );
+    const endDate = dayjs(points[points.length - 1].dateTo);
 
     if (startDate.isSame(endDate, 'day')) {
       return startDate.format('D MMM');
-    }
-
-    if (startDate.isSame(endDate, 'month')) {
-      return `${startDate.format('D')} — ${endDate.format('D MMM')}`;
     }
 
     return `${startDate.format('D MMM')} — ${endDate.format('D MMM')}`;

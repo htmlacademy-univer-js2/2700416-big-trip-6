@@ -308,6 +308,7 @@ export default class EditFormView extends AbstractStatefulView {
   #handleDeleteClick = null;
   #startDatePicker = null;
   #endDatePicker = null;
+  #isRequestPending = false;
 
   constructor({
     point = EMPTY_POINT,
@@ -404,7 +405,7 @@ export default class EditFormView extends AbstractStatefulView {
   }
 
   setRequestState({isSaving = false, isDeleting = false} = {}) {
-    const isDisabled = isSaving || isDeleting;
+    this.#isRequestPending = isSaving || isDeleting;
 
     const saveButton = this.element.querySelector(
       '.event__save-btn'
@@ -422,8 +423,12 @@ export default class EditFormView extends AbstractStatefulView {
       ? 'Deleting...'
       : resetButtonText;
 
-    this.element.querySelectorAll('input, button').forEach((element) => {
-      element.disabled = isDisabled;
+    this.element.querySelectorAll('input').forEach((inputElement) => {
+      inputElement.disabled = this.#isRequestPending;
+    });
+
+    this.element.querySelectorAll('button').forEach((buttonElement) => {
+      buttonElement.setAttribute('aria-disabled', String(this.#isRequestPending));
     });
   }
 
@@ -562,6 +567,10 @@ export default class EditFormView extends AbstractStatefulView {
   #formSubmitHandler = (evt) => {
     evt.preventDefault();
 
+    if (this.#isRequestPending) {
+      return;
+    }
+
     const {point, priceInput, destinationInput} = this._state;
     const price = Number(priceInput);
 
@@ -591,6 +600,10 @@ export default class EditFormView extends AbstractStatefulView {
   #resetClickHandler = (evt) => {
     evt.preventDefault();
 
+    if (this.#isRequestPending) {
+      return;
+    }
+
     if (this.#isNew) {
       this.#handleCloseClick?.();
       return;
@@ -601,6 +614,11 @@ export default class EditFormView extends AbstractStatefulView {
 
   #closeClickHandler = (evt) => {
     evt.preventDefault();
+
+    if (this.#isRequestPending) {
+      return;
+    }
+
     this.#handleCloseClick?.();
   };
 }

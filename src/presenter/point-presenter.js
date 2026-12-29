@@ -109,7 +109,7 @@ export default class PointPresenter {
       UpdateType.PATCH,
       {
         ...this.#point,
-        'is_favorite': !this.#point.is_favorite
+        isFavorite: !this.#point.isFavorite
       }
     );
   };

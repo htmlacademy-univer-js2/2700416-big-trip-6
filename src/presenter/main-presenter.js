@@ -1,4 +1,6 @@
 import EmptyListView from '../view/empty-list-view.js';
+import LoadingView from '../view/loading-view.js';
+import FailedLoadView from '../view/failed-load-view.js';
 import SortView from '../view/sort-view.js';
 import PointsListView from '../view/points-list-view.js';
 import PointPresenter from './point-presenter.js';
@@ -19,6 +21,7 @@ export default class MainPresenter {
   #filterModel = null;
   #handleNewPointDestroy = null;
   #pointsListComponent = new PointsListView();
+  #loadingComponent = new LoadingView();
   #sortComponent = null;
   #emptyListComponent = null;
   #newPointPresenter = null;
@@ -48,7 +51,7 @@ export default class MainPresenter {
   }
 
   init() {
-    this.#renderRoute();
+    render(this.#loadingComponent, this.#container);
   }
 
   createPoint() {
@@ -166,24 +169,32 @@ export default class MainPresenter {
     this.#renderRoute();
   };
 
-  #dataChangeHandler = (actionType, updateType, point) => {
-    switch (actionType) {
-      case UserAction.UPDATE_POINT:
-        this.#pointsModel.updatePoint(updateType, point);
-        break;
+  #dataChangeHandler = async (actionType, updateType, point) => {
+    if (actionType !== UserAction.UPDATE_POINT) {
+      return;
+    }
 
-      case UserAction.ADD_POINT:
-        this.#pointsModel.addPoint(updateType, point);
-        break;
-
-      case UserAction.DELETE_POINT:
-        this.#pointsModel.deletePoint(updateType, point);
-        break;
+    try {
+      await this.#pointsModel.updatePoint(updateType, point);
+    } catch {
+      // Обратная связь при ошибке будет реализована
+      // во второй части задания.
     }
   };
 
   #modelEventHandler = (updateType, data) => {
     switch (updateType) {
+      case UpdateType.INIT:
+        remove(this.#loadingComponent);
+
+        if (this.#pointsModel.isLoadFailed) {
+          render(new FailedLoadView(), this.#container);
+          return;
+        }
+
+        this.#renderRoute();
+        break;
+
       case UpdateType.PATCH:
         this.#pointPresenters.get(data.id)?.init(data);
         break;

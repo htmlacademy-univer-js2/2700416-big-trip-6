@@ -9,22 +9,6 @@ const DateFormat = {
   FORM: 'DD/MM/YY HH:mm'
 };
 
-function getRandomArrayElements(array, count) {
-  const arrayCopy = [...array];
-  const result = [];
-
-  while (result.length < count && arrayCopy.length > 0) {
-    const randomIndex = Math.floor(
-      Math.random() * arrayCopy.length
-    );
-
-    result.push(arrayCopy[randomIndex]);
-    arrayCopy.splice(randomIndex, 1);
-  }
-
-  return result;
-}
-
 function formatDate(value) {
   return dayjs(value).format(DateFormat.DAY).toUpperCase();
 }
@@ -72,7 +56,6 @@ function escapeHtml(value) {
 }
 
 export {
-  getRandomArrayElements,
   formatDate,
   formatTime,
   formatFormDate,

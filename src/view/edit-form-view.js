@@ -28,12 +28,12 @@ const EVENT_TYPES = [
 
 const EMPTY_POINT = {
   type: 'flight',
-  'base_price': 0,
-  'date_from': null,
-  'date_to': null,
+  'basePrice': 0,
+  'dateFrom': null,
+  'dateTo': null,
   destination: null,
   offers: [],
-  'is_favorite': false
+  'isFavorite': false
 };
 
 function createTypesTemplate(currentType, formId) {
@@ -333,9 +333,9 @@ export default class EditFormView extends AbstractStatefulView {
 
     this._setState({
       point,
-      startDateInput: formatFormDate(point.date_from),
-      endDateInput: formatFormDate(point.date_to),
-      priceInput: String(point.base_price),
+      startDateInput: formatFormDate(point.dateFrom),
+      endDateInput: formatFormDate(point.dateTo),
+      priceInput: String(point.basePrice),
       destinationInput: destination?.name ?? ''
     });
 
@@ -410,11 +410,11 @@ export default class EditFormView extends AbstractStatefulView {
       this.element.querySelector('[name="event-start-time"]'),
       {
         ...DATE_PICKER_OPTIONS,
-        defaultDate: point.date_from
-          ? new Date(point.date_from)
+        defaultDate: point.dateFrom
+          ? new Date(point.dateFrom)
           : undefined,
-        maxDate: point.date_to
-          ? new Date(point.date_to)
+        maxDate: point.dateTo
+          ? new Date(point.dateTo)
           : undefined,
         onChange: this.#startDateChangeHandler
       }
@@ -424,11 +424,11 @@ export default class EditFormView extends AbstractStatefulView {
       this.element.querySelector('[name="event-end-time"]'),
       {
         ...DATE_PICKER_OPTIONS,
-        defaultDate: point.date_to
-          ? new Date(point.date_to)
+        defaultDate: point.dateTo
+          ? new Date(point.dateTo)
           : undefined,
-        minDate: point.date_from
-          ? new Date(point.date_from)
+        minDate: point.dateFrom
+          ? new Date(point.dateFrom)
           : undefined,
         onChange: this.#endDateChangeHandler
       }
@@ -501,7 +501,7 @@ export default class EditFormView extends AbstractStatefulView {
     this._setState({
       point: {
         ...this._state.point,
-        'date_from': selectedDate.toISOString()
+        'dateFrom': selectedDate.toISOString()
       },
       startDateInput: dateString
     });
@@ -517,7 +517,7 @@ export default class EditFormView extends AbstractStatefulView {
     this._setState({
       point: {
         ...this._state.point,
-        'date_to': selectedDate.toISOString()
+        'dateTo': selectedDate.toISOString()
       },
       endDateInput: dateString
     });
@@ -549,9 +549,9 @@ export default class EditFormView extends AbstractStatefulView {
       !destination ||
       !Number.isSafeInteger(price) ||
       price <= 0 ||
-      !point.date_from ||
-      !point.date_to ||
-      new Date(point.date_from) > new Date(point.date_to)
+      !point.dateFrom ||
+      !point.dateTo ||
+      new Date(point.dateFrom) > new Date(point.dateTo)
     ) {
       this.shake();
       return;
@@ -560,7 +560,7 @@ export default class EditFormView extends AbstractStatefulView {
     this.#handleFormSubmit?.({
       ...point,
       destination: destination.id,
-      'base_price': price
+      'basePrice': price
     });
   };
 

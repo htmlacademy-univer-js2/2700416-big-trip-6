@@ -1,5 +1,10 @@
 import TripCostView from '../view/trip-cost-view.js';
-import {render, replace, remove, RenderPosition} from '../framework/render.js';
+import {
+  render,
+  replace,
+  remove,
+  RenderPosition
+} from '../framework/render.js';
 import {UpdateType} from '../const.js';
 
 export default class TripCostPresenter {
@@ -15,6 +20,10 @@ export default class TripCostPresenter {
   }
 
   init() {
+    if (this.#pointsModel.isLoadFailed) {
+      return;
+    }
+
     const previousCostComponent = this.#costComponent;
 
     this.#costComponent = new TripCostView({
@@ -46,12 +55,15 @@ export default class TripCostPresenter {
         0
       );
 
-      return total + point.base_price + offersCost;
+      return total + point.basePrice + offersCost;
     }, 0);
   }
 
   #modelEventHandler = (updateType) => {
-    if (updateType !== UpdateType.PATCH) {
+    if (
+      updateType !== UpdateType.PATCH &&
+      updateType !== UpdateType.INIT
+    ) {
       this.init();
     }
   };

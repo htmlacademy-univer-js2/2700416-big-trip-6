@@ -9,11 +9,11 @@ const SortType = {
 };
 
 function sortByDay(first, second) {
-  return dayjs(first.date_from).diff(dayjs(second.date_from));
+  return dayjs(first.dateFrom).diff(dayjs(second.dateFrom));
 }
 
 function getPointDuration(point) {
-  return dayjs(point.date_to).diff(dayjs(point.date_from));
+  return dayjs(point.dateTo).diff(dayjs(point.dateFrom));
 }
 
 function sortByTime(first, second) {
@@ -21,7 +21,7 @@ function sortByTime(first, second) {
 }
 
 function sortByPrice(first, second) {
-  return second.base_price - first.base_price;
+  return second.basePrice - first.basePrice;
 }
 
 export {

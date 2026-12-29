@@ -97,4 +97,31 @@ export default class PointsModel extends Observable {
 
     this._notify(updateType, point);
   }
+
+  async addPoint(updateType, point) {
+    const response = await this.#pointsApiService.addPoint(point);
+    const newPoint = adaptToClient(response);
+
+    this.#points = [...this.#points, newPoint];
+
+    this._notify(updateType, newPoint);
+  }
+
+  async deletePoint(updateType, point) {
+    const index = this.#points.findIndex(
+      (item) => item.id === point.id
+    );
+
+    if (index === -1) {
+      throw new Error('Cannot delete a non-existing point');
+    }
+
+    await this.#pointsApiService.deletePoint(point.id);
+
+    this.#points = this.#points.filter(
+      (item) => item.id !== point.id
+    );
+
+    this._notify(updateType);
+  }
 }

@@ -20,10 +20,10 @@ function createOffersTemplate(offers) {
 function createPointTemplate(point, destination, offers) {
   const {
     type,
-    base_price: basePrice,
-    date_from: dateFrom,
-    date_to: dateTo,
-    is_favorite: isFavorite
+    basePrice,
+    dateFrom,
+    dateTo,
+    isFavorite
   } = point;
 
   const favoriteClass = isFavorite

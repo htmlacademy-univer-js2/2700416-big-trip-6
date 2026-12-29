@@ -12,7 +12,7 @@ const filter = {
     const now = Date.now();
 
     return points.filter(
-      (point) => new Date(point.date_from).getTime() > now
+      (point) => new Date(point.dateFrom).getTime() > now
     );
   },
 
@@ -20,8 +20,8 @@ const filter = {
     const now = Date.now();
 
     return points.filter(
-      (point) => new Date(point.date_from).getTime() <= now
-        && new Date(point.date_to).getTime() >= now
+      (point) => new Date(point.dateFrom).getTime() <= now
+        && new Date(point.dateTo).getTime() >= now
     );
   },
 
@@ -29,7 +29,7 @@ const filter = {
     const now = Date.now();
 
     return points.filter(
-      (point) => new Date(point.date_to).getTime() < now
+      (point) => new Date(point.dateTo).getTime() < now
     );
   },
 };

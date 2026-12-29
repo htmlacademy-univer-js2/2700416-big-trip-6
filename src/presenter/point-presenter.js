@@ -11,6 +11,7 @@ export default class PointPresenter {
   #editFormComponent = null;
   #handleDataChange = null;
   #handleModeChange = null;
+  #isRequestPending = false;
 
   constructor({
     container,
@@ -25,6 +26,7 @@ export default class PointPresenter {
   }
 
   init(point) {
+    this.#isRequestPending = false;
     this.resetView();
 
     this.#point = point;
@@ -65,6 +67,35 @@ export default class PointPresenter {
     remove(this.#pointComponent);
 
     this.#pointComponent = null;
+    this.#isRequestPending = false;
+  }
+
+  setSaving() {
+    this.#isRequestPending = true;
+
+    this.#editFormComponent?.setRequestState({
+      isSaving: true
+    });
+  }
+
+  setDeleting() {
+    this.#isRequestPending = true;
+
+    this.#editFormComponent?.setRequestState({
+      isDeleting: true
+    });
+  }
+
+  setAborting() {
+    this.#isRequestPending = false;
+
+    if (this.#editFormComponent !== null) {
+      this.#editFormComponent.setRequestState();
+      this.#editFormComponent.shake();
+      return;
+    }
+
+    this.#pointComponent?.shake();
   }
 
   #replacePointToForm() {
@@ -100,10 +131,16 @@ export default class PointPresenter {
   }
 
   #editClickHandler = () => {
-    this.#replacePointToForm();
+    if (!this.#isRequestPending) {
+      this.#replacePointToForm();
+    }
   };
 
   #favoriteClickHandler = () => {
+    if (this.#isRequestPending) {
+      return;
+    }
+
     this.#handleDataChange(
       UserAction.UPDATE_POINT,
       UpdateType.PATCH,
@@ -115,6 +152,10 @@ export default class PointPresenter {
   };
 
   #formSubmitHandler = (updatedPoint) => {
+    if (this.#isRequestPending) {
+      return;
+    }
+
     this.#handleDataChange(
       UserAction.UPDATE_POINT,
       UpdateType.MINOR,
@@ -123,6 +164,10 @@ export default class PointPresenter {
   };
 
   #deleteClickHandler = () => {
+    if (this.#isRequestPending) {
+      return;
+    }
+
     this.#handleDataChange(
       UserAction.DELETE_POINT,
       UpdateType.MINOR,
@@ -131,11 +176,13 @@ export default class PointPresenter {
   };
 
   #closeClickHandler = () => {
-    this.#replaceFormToPoint();
+    if (!this.#isRequestPending) {
+      this.#replaceFormToPoint();
+    }
   };
 
   #escKeyDownHandler = (evt) => {
-    if (evt.key === 'Escape') {
+    if (evt.key === 'Escape' && !this.#isRequestPending) {
       evt.preventDefault();
       this.#replaceFormToPoint();
     }

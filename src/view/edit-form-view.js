@@ -28,12 +28,12 @@ const EVENT_TYPES = [
 
 const EMPTY_POINT = {
   type: 'flight',
-  'basePrice': 0,
-  'dateFrom': null,
-  'dateTo': null,
+  basePrice: 0,
+  dateFrom: null,
+  dateTo: null,
   destination: null,
   offers: [],
-  'isFavorite': false
+  isFavorite: false
 };
 
 function createTypesTemplate(currentType, formId) {
@@ -403,6 +403,30 @@ export default class EditFormView extends AbstractStatefulView {
     this.#setDatePickers();
   }
 
+  setRequestState({isSaving = false, isDeleting = false} = {}) {
+    const isDisabled = isSaving || isDeleting;
+
+    const saveButton = this.element.querySelector(
+      '.event__save-btn'
+    );
+
+    const resetButton = this.element.querySelector(
+      '.event__reset-btn'
+    );
+
+    const resetButtonText = this.#isNew ? 'Cancel' : 'Delete';
+
+    saveButton.textContent = isSaving ? 'Saving...' : 'Save';
+
+    resetButton.textContent = isDeleting
+      ? 'Deleting...'
+      : resetButtonText;
+
+    this.element.querySelectorAll('input, button').forEach((element) => {
+      element.disabled = isDisabled;
+    });
+  }
+
   #setDatePickers() {
     const {point} = this._state;
 
@@ -501,7 +525,7 @@ export default class EditFormView extends AbstractStatefulView {
     this._setState({
       point: {
         ...this._state.point,
-        'dateFrom': selectedDate.toISOString()
+        dateFrom: selectedDate.toISOString()
       },
       startDateInput: dateString
     });
@@ -517,7 +541,7 @@ export default class EditFormView extends AbstractStatefulView {
     this._setState({
       point: {
         ...this._state.point,
-        'dateTo': selectedDate.toISOString()
+        dateTo: selectedDate.toISOString()
       },
       endDateInput: dateString
     });
@@ -560,7 +584,7 @@ export default class EditFormView extends AbstractStatefulView {
     this.#handleFormSubmit?.({
       ...point,
       destination: destination.id,
-      'basePrice': price
+      basePrice: price
     });
   };
 

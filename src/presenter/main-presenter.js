@@ -5,6 +5,7 @@ import SortView from '../view/sort-view.js';
 import PointsListView from '../view/points-list-view.js';
 import PointPresenter from './point-presenter.js';
 import NewPointPresenter from './new-point-presenter.js';
+import UiBlocker from '../framework/ui-blocker/ui-blocker.js';
 import {render, remove} from '../framework/render.js';
 import {FilterType, filter} from '../utils/filter.js';
 import {UserAction, UpdateType} from '../const.js';
@@ -14,6 +15,11 @@ import {
   sortByTime,
   sortByPrice
 } from '../utils/sort.js';
+
+const TimeLimit = {
+  LOWER_LIMIT: 1,
+  UPPER_LIMIT: 300
+};
 
 export default class MainPresenter {
   #container = null;
@@ -27,6 +33,12 @@ export default class MainPresenter {
   #newPointPresenter = null;
   #pointPresenters = new Map();
   #currentSortType = SortType.DAY;
+  #isRequestPending = false;
+
+  #uiBlocker = new UiBlocker({
+    lowerLimit: TimeLimit.LOWER_LIMIT,
+    upperLimit: TimeLimit.UPPER_LIMIT
+  });
 
   constructor({
     container,
@@ -170,15 +182,51 @@ export default class MainPresenter {
   };
 
   #dataChangeHandler = async (actionType, updateType, point) => {
-    if (actionType !== UserAction.UPDATE_POINT) {
+    if (this.#isRequestPending) {
       return;
     }
 
+    this.#isRequestPending = true;
+    this.#uiBlocker.block();
+
+    const presenter = actionType === UserAction.ADD_POINT
+      ? this.#newPointPresenter
+      : this.#pointPresenters.get(point.id);
+
     try {
-      await this.#pointsModel.updatePoint(updateType, point);
+      switch (actionType) {
+        case UserAction.UPDATE_POINT:
+          presenter.setSaving();
+
+          await this.#pointsModel.updatePoint(
+            updateType,
+            point
+          );
+          break;
+
+        case UserAction.ADD_POINT:
+          presenter.setSaving();
+
+          await this.#pointsModel.addPoint(
+            updateType,
+            point
+          );
+          break;
+
+        case UserAction.DELETE_POINT:
+          presenter.setDeleting();
+
+          await this.#pointsModel.deletePoint(
+            updateType,
+            point
+          );
+          break;
+      }
     } catch {
-      // Обратная связь при ошибке будет реализована
-      // во второй части задания.
+      presenter.setAborting();
+    } finally {
+      this.#isRequestPending = false;
+      this.#uiBlocker.unblock();
     }
   };
 

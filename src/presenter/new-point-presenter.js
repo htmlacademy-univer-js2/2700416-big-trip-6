@@ -8,6 +8,7 @@ export default class NewPointPresenter {
   #handleDataChange = null;
   #handleDestroy = null;
   #formComponent = null;
+  #isRequestPending = false;
 
   constructor({
     container,
@@ -56,6 +57,7 @@ export default class NewPointPresenter {
 
     remove(this.#formComponent);
     this.#formComponent = null;
+    this.#isRequestPending = false;
 
     document.removeEventListener(
       'keydown',
@@ -65,23 +67,43 @@ export default class NewPointPresenter {
     this.#handleDestroy();
   }
 
+  setSaving() {
+    this.#isRequestPending = true;
+
+    this.#formComponent?.setRequestState({
+      isSaving: true
+    });
+  }
+
+  setAborting() {
+    this.#isRequestPending = false;
+
+    if (this.#formComponent !== null) {
+      this.#formComponent.setRequestState();
+      this.#formComponent.shake();
+    }
+  }
+
   #formSubmitHandler = (point) => {
+    if (this.#isRequestPending) {
+      return;
+    }
+
     this.#handleDataChange(
       UserAction.ADD_POINT,
       UpdateType.MINOR,
-      {
-        ...point,
-        id: crypto.randomUUID()
-      }
+      point
     );
   };
 
   #closeClickHandler = () => {
-    this.destroy();
+    if (!this.#isRequestPending) {
+      this.destroy();
+    }
   };
 
   #escKeyDownHandler = (evt) => {
-    if (evt.key === 'Escape') {
+    if (evt.key === 'Escape' && !this.#isRequestPending) {
       evt.preventDefault();
       this.destroy();
     }

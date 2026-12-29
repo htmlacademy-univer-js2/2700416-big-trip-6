@@ -7,12 +7,14 @@ import {
   escapeHtml
 } from '../utils.js';
 
+const ISO_DATE_LENGTH = 10;
+
 function createOffersTemplate(offers) {
   return offers.map((offer) => `
     <li class="event__offer">
       <span class="event__offer-title">${escapeHtml(offer.title)}</span>
       &plus;&euro;&nbsp;
-      <span class="event__offer-price">${offer.price}</span>
+      <span class="event__offer-price">${escapeHtml(offer.price)}</span>
     </li>
   `).join('');
 }
@@ -33,7 +35,7 @@ function createPointTemplate(point, destination, offers) {
   return `
     <li class="trip-events__item">
       <div class="event">
-        <time class="event__date" datetime="${dateFrom.slice(0, 10)}">
+        <time class="event__date" datetime="${escapeHtml(dateFrom.slice(0, ISO_DATE_LENGTH))}">
           ${formatDate(dateFrom)}
         </time>
 
@@ -49,11 +51,11 @@ function createPointTemplate(point, destination, offers) {
 
         <div class="event__schedule">
           <p class="event__time">
-            <time class="event__start-time" datetime="${dateFrom}">
+            <time class="event__start-time" datetime="${escapeHtml(dateFrom)}">
               ${formatTime(dateFrom)}
             </time>
             &mdash;
-            <time class="event__end-time" datetime="${dateTo}">
+            <time class="event__end-time" datetime="${escapeHtml(dateTo)}">
               ${formatTime(dateTo)}
             </time>
           </p>
@@ -65,7 +67,7 @@ function createPointTemplate(point, destination, offers) {
 
         <p class="event__price">
           &euro;&nbsp;
-          <span class="event__price-value">${basePrice}</span>
+          <span class="event__price-value">${escapeHtml(basePrice)}</span>
         </p>
 
         <h4 class="visually-hidden">Offers:</h4>

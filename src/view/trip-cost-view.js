@@ -19,7 +19,7 @@ function createTripCostTemplate({
       </div>
 
       <p class="trip-info__cost">
-        Total: &euro;&nbsp;<span class="trip-info__cost-value">${totalCost}</span>
+        Total: &euro;&nbsp;<span class="trip-info__cost-value">${escapeHtml(totalCost)}</span>
       </p>
     </section>
   `;

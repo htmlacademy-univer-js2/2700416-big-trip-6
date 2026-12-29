@@ -1,10 +1,7 @@
 import AbstractStatefulView from '../framework/view/abstract-stateful-view.js';
 import flatpickr from 'flatpickr';
-import {
-  formatFormDate,
-  capitalize,
-  escapeHtml
-} from '../utils.js';
+import {formatFormDate} from '../utils.js';
+import {createEditFormTemplate} from './edit-form-template.js';
 import 'flatpickr/dist/flatpickr.min.css';
 
 const DATE_PICKER_OPTIONS = {
@@ -13,18 +10,6 @@ const DATE_PICKER_OPTIONS = {
   'time_24hr': true,
   disableMobile: true
 };
-
-const EVENT_TYPES = [
-  'taxi',
-  'bus',
-  'train',
-  'ship',
-  'drive',
-  'flight',
-  'check-in',
-  'sightseeing',
-  'restaurant'
-];
 
 const EMPTY_POINT = {
   type: 'flight',
@@ -36,269 +21,6 @@ const EMPTY_POINT = {
   isFavorite: false
 };
 
-function createTypesTemplate(currentType, formId) {
-  return EVENT_TYPES.map((type) => `
-    <div class="event__type-item">
-      <input
-        id="event-type-${type}-${formId}"
-        class="event__type-input visually-hidden"
-        type="radio"
-        name="event-type"
-        value="${type}"
-        ${type === currentType ? 'checked' : ''}>
-
-      <label
-        class="event__type-label event__type-label--${type}"
-        for="event-type-${type}-${formId}">
-        ${escapeHtml(capitalize(type))}
-      </label>
-    </div>
-  `).join('');
-}
-
-function createDestinationsTemplate(destinations) {
-  return destinations.map((destination) => `
-    <option value="${escapeHtml(destination.name)}"></option>
-  `).join('');
-}
-
-function createOffersTemplate(offers, selectedOffers, formId) {
-  if (!offers.length) {
-    return '';
-  }
-
-  return `
-    <section class="event__section event__section--offers">
-      <h3 class="event__section-title event__section-title--offers">
-        Offers
-      </h3>
-
-      <div class="event__available-offers">
-        ${offers.map((offer, index) => `
-          <div class="event__offer-selector">
-            <input
-              class="event__offer-checkbox visually-hidden"
-              id="event-offer-${formId}-${index}"
-              type="checkbox"
-              name="event-offer"
-              value="${escapeHtml(offer.id)}"
-              ${selectedOffers.includes(offer.id) ? 'checked' : ''}>
-
-            <label
-              class="event__offer-label"
-              for="event-offer-${formId}-${index}">
-              <span class="event__offer-title">
-                ${escapeHtml(offer.title)}
-              </span>
-              &plus;&euro;&nbsp;
-              <span class="event__offer-price">
-                ${offer.price}
-              </span>
-            </label>
-          </div>
-        `).join('')}
-      </div>
-    </section>
-  `;
-}
-
-function createDestinationTemplate(destination) {
-  if (!destination) {
-    return '';
-  }
-
-  const {description, pictures = []} = destination;
-
-  if (!description && !pictures.length) {
-    return '';
-  }
-
-  return `
-    <section class="event__section event__section--destination">
-      <h3 class="event__section-title event__section-title--destination">
-        Destination
-      </h3>
-
-      ${description ? `
-        <p class="event__destination-description">
-          ${escapeHtml(description)}
-        </p>
-      ` : ''}
-
-      ${pictures.length ? `
-        <div class="event__photos-container">
-          <div class="event__photos-tape">
-            ${pictures.map((picture) => `
-              <img
-                class="event__photo"
-                src="${escapeHtml(picture.src)}"
-                alt="${escapeHtml(picture.description)}">
-            `).join('')}
-          </div>
-        </div>
-      ` : ''}
-    </section>
-  `;
-}
-
-function createEditFormTemplate({
-  point,
-  destinations,
-  offers,
-  isNew,
-  startDateInput,
-  endDateInput,
-  priceInput,
-  destinationInput
-}) {
-  const {
-    type,
-    destination: destinationId,
-    offers: selectedOffers
-  } = point;
-
-  const formId = isNew ? 'new' : 'edit';
-
-  const destination = destinations.find(
-    (item) => item.id === destinationId
-  );
-
-  const offersTemplate = createOffersTemplate(
-    offers,
-    selectedOffers,
-    formId
-  );
-
-  const destinationTemplate = createDestinationTemplate(
-    destination
-  );
-
-  return `
-    <li class="trip-events__item">
-      <form class="event event--edit" action="#" method="post">
-        <header class="event__header">
-
-          <div class="event__type-wrapper">
-            <label
-              class="event__type event__type-btn"
-              for="event-type-toggle-${formId}">
-              <span class="visually-hidden">Choose event type</span>
-              <img
-                class="event__type-icon"
-                width="17"
-                height="17"
-                src="img/icons/${escapeHtml(type)}.png"
-                alt="Event type icon">
-            </label>
-
-            <input
-              class="event__type-toggle visually-hidden"
-              id="event-type-toggle-${formId}"
-              type="checkbox">
-
-            <div class="event__type-list">
-              <fieldset class="event__type-group">
-                <legend class="visually-hidden">Event type</legend>
-                ${createTypesTemplate(type, formId)}
-              </fieldset>
-            </div>
-          </div>
-
-          <div class="event__field-group event__field-group--destination">
-            <label
-              class="event__label event__type-output"
-              for="event-destination-${formId}">
-              ${escapeHtml(capitalize(type))}
-            </label>
-
-            <input
-              class="event__input event__input--destination"
-              id="event-destination-${formId}"
-              type="text"
-              name="event-destination"
-              value="${escapeHtml(destinationInput)}"
-              list="destination-list-${formId}">
-
-            <datalist id="destination-list-${formId}">
-              ${createDestinationsTemplate(destinations)}
-            </datalist>
-          </div>
-
-          <div class="event__field-group event__field-group--time">
-            <label
-              class="visually-hidden"
-              for="event-start-time-${formId}">
-              From
-            </label>
-
-            <input
-              class="event__input event__input--time"
-              id="event-start-time-${formId}"
-              type="text"
-              name="event-start-time"
-              value="${escapeHtml(startDateInput)}">
-
-            &mdash;
-
-            <label
-              class="visually-hidden"
-              for="event-end-time-${formId}">
-              To
-            </label>
-
-            <input
-              class="event__input event__input--time"
-              id="event-end-time-${formId}"
-              type="text"
-              name="event-end-time"
-              value="${escapeHtml(endDateInput)}">
-          </div>
-
-          <div class="event__field-group event__field-group--price">
-            <label
-              class="event__label"
-              for="event-price-${formId}">
-              <span class="visually-hidden">Price</span>
-              &euro;
-            </label>
-
-            <input
-              class="event__input event__input--price"
-              id="event-price-${formId}"
-              type="text"
-              name="event-price"
-              inputmode="numeric"
-              pattern="[0-9]+"
-              required
-              value="${escapeHtml(priceInput)}">
-          </div>
-
-          <button class="event__save-btn btn btn--blue" type="submit">
-            Save
-          </button>
-
-          <button class="event__reset-btn" type="reset">
-            ${isNew ? 'Cancel' : 'Delete'}
-          </button>
-
-          ${isNew ? '' : `
-            <button class="event__rollup-btn" type="button">
-              <span class="visually-hidden">Close event</span>
-            </button>
-          `}
-        </header>
-
-        ${offersTemplate || destinationTemplate ? `
-          <section class="event__details">
-            ${offersTemplate}
-            ${destinationTemplate}
-          </section>
-        ` : ''}
-      </form>
-    </li>
-  `;
-}
-
 export default class EditFormView extends AbstractStatefulView {
   #destinations = [];
   #offers = [];
@@ -309,6 +31,10 @@ export default class EditFormView extends AbstractStatefulView {
   #startDatePicker = null;
   #endDatePicker = null;
   #isRequestPending = false;
+  #saveButtonElement = null;
+  #resetButtonElement = null;
+  #inputElements = [];
+  #buttonElements = [];
 
   constructor({
     point = EMPTY_POINT,
@@ -365,33 +91,56 @@ export default class EditFormView extends AbstractStatefulView {
     this.#startDatePicker = null;
     this.#endDatePicker = null;
 
+    this.#saveButtonElement = null;
+    this.#resetButtonElement = null;
+    this.#inputElements = [];
+    this.#buttonElements = [];
+
     super.removeElement();
   }
 
   _restoreHandlers() {
-    this.element
-      .querySelector('form')
-      .addEventListener('submit', this.#formSubmitHandler);
+    const formElement = this.element.querySelector('form');
+
+    const destinationInputElement = this.element.querySelector(
+      '.event__input--destination'
+    );
+
+    this.#saveButtonElement = this.element.querySelector(
+      '.event__save-btn'
+    );
+
+    this.#resetButtonElement = this.element.querySelector(
+      '.event__reset-btn'
+    );
+
+    formElement.addEventListener(
+      'submit',
+      this.#formSubmitHandler
+    );
 
     this.element
       .querySelector('.event__rollup-btn')
       ?.addEventListener('click', this.#closeClickHandler);
 
-    this.element
-      .querySelector('.event__reset-btn')
-      .addEventListener('click', this.#resetClickHandler);
+    this.#resetButtonElement.addEventListener(
+      'click',
+      this.#resetClickHandler
+    );
 
     this.element
       .querySelector('.event__type-group')
       .addEventListener('change', this.#typeChangeHandler);
 
-    this.element
-      .querySelector('.event__input--destination')
-      .addEventListener('change', this.#destinationChangeHandler);
+    destinationInputElement.addEventListener(
+      'change',
+      this.#destinationChangeHandler
+    );
 
-    this.element
-      .querySelector('.event__input--destination')
-      .addEventListener('input', this.#destinationInputHandler);
+    destinationInputElement.addEventListener(
+      'input',
+      this.#destinationInputHandler
+    );
 
     this.element
       .querySelector('.event__available-offers')
@@ -402,33 +151,33 @@ export default class EditFormView extends AbstractStatefulView {
       .addEventListener('input', this.#priceInputHandler);
 
     this.#setDatePickers();
+
+    this.#inputElements = this.element.querySelectorAll('input');
+    this.#buttonElements = this.element.querySelectorAll('button');
   }
 
   setRequestState({isSaving = false, isDeleting = false} = {}) {
     this.#isRequestPending = isSaving || isDeleting;
 
-    const saveButton = this.element.querySelector(
-      '.event__save-btn'
-    );
-
-    const resetButton = this.element.querySelector(
-      '.event__reset-btn'
-    );
-
     const resetButtonText = this.#isNew ? 'Cancel' : 'Delete';
 
-    saveButton.textContent = isSaving ? 'Saving...' : 'Save';
+    this.#saveButtonElement.textContent = isSaving
+      ? 'Saving...'
+      : 'Save';
 
-    resetButton.textContent = isDeleting
+    this.#resetButtonElement.textContent = isDeleting
       ? 'Deleting...'
       : resetButtonText;
 
-    this.element.querySelectorAll('input').forEach((inputElement) => {
+    this.#inputElements.forEach((inputElement) => {
       inputElement.disabled = this.#isRequestPending;
     });
 
-    this.element.querySelectorAll('button').forEach((buttonElement) => {
-      buttonElement.setAttribute('aria-disabled', String(this.#isRequestPending));
+    this.#buttonElements.forEach((buttonElement) => {
+      buttonElement.setAttribute(
+        'aria-disabled',
+        String(this.#isRequestPending)
+      );
     });
   }
 
@@ -557,7 +306,9 @@ export default class EditFormView extends AbstractStatefulView {
   #priceInputHandler = (evt) => {
     const value = evt.target.value.replace(/\D/g, '');
 
-    evt.target.value = value;
+    if (evt.target.value !== value) {
+      evt.target.value = value;
+    }
 
     this._setState({
       priceInput: value

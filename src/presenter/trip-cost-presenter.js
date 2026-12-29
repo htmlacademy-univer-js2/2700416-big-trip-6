@@ -10,6 +10,7 @@ import {UpdateType} from '../const.js';
 import {sortByDay} from '../utils/sort.js';
 
 const MAX_VISIBLE_CITIES = 3;
+const TRIP_DATE_FORMAT = 'D MMM';
 
 export default class TripCostPresenter {
   #container = null;
@@ -53,18 +54,21 @@ export default class TripCostPresenter {
     remove(previousCostComponent);
   }
 
-  #getRouteTitle(points) {
-    const cities = points.map((point) =>
-      this.#pointsModel.getDestinationsById(
-        point.destination
-      ).name
-    );
+  #getCityName(point) {
+    return this.#pointsModel.getDestinationsById(
+      point.destination
+    ).name;
+  }
 
-    if (cities.length > MAX_VISIBLE_CITIES) {
-      return `${cities[0]} — ... — ${cities[cities.length - 1]}`;
+  #getRouteTitle(points) {
+    if (points.length > MAX_VISIBLE_CITIES) {
+      const firstCity = this.#getCityName(points[0]);
+      const lastCity = this.#getCityName(points[points.length - 1]);
+
+      return `${firstCity} — ... — ${lastCity}`;
     }
 
-    return cities.join(' — ');
+    return points.map((point) => this.#getCityName(point)).join(' — ');
   }
 
   #getTripDates(points) {
@@ -72,10 +76,10 @@ export default class TripCostPresenter {
     const endDate = dayjs(points[points.length - 1].dateTo);
 
     if (startDate.isSame(endDate, 'day')) {
-      return startDate.format('D MMM');
+      return startDate.format(TRIP_DATE_FORMAT);
     }
 
-    return `${startDate.format('D MMM')} — ${endDate.format('D MMM')}`;
+    return `${startDate.format(TRIP_DATE_FORMAT)} — ${endDate.format(TRIP_DATE_FORMAT)}`;
   }
 
   #getTotalCost(points) {

@@ -99,6 +99,7 @@ export default class MainPresenter {
 
   #getSortedPoints() {
     const filterType = this.#filterModel.filter;
+
     const points = [
       ...filter[filterType](this.#pointsModel.points)
     ];
@@ -115,15 +116,19 @@ export default class MainPresenter {
     }
   }
 
+  #renderEmptyList() {
+    this.#emptyListComponent = new EmptyListView({
+      filterType: this.#filterModel.filter
+    });
+
+    render(this.#emptyListComponent, this.#container);
+  }
+
   #renderRoute() {
     const points = this.#getSortedPoints();
 
     if (points.length === 0) {
-      this.#emptyListComponent = new EmptyListView({
-        filterType: this.#filterModel.filter
-      });
-
-      render(this.#emptyListComponent, this.#container);
+      this.#renderEmptyList();
       return;
     }
 
@@ -157,6 +162,11 @@ export default class MainPresenter {
     this.#emptyListComponent = null;
   }
 
+  #rerenderRoute() {
+    this.#clearRoute();
+    this.#renderRoute();
+  }
+
   #renderPoint(point) {
     const pointPresenter = new PointPresenter({
       container: this.#pointsListComponent.element,
@@ -177,8 +187,7 @@ export default class MainPresenter {
 
     this.#currentSortType = sortType;
 
-    this.#clearRoute();
-    this.#renderRoute();
+    this.#rerenderRoute();
   };
 
   #dataChangeHandler = async (actionType, updateType, point) => {
@@ -194,10 +203,14 @@ export default class MainPresenter {
       : this.#pointPresenters.get(point.id);
 
     try {
+      if (actionType === UserAction.DELETE_POINT) {
+        presenter.setDeleting();
+      } else {
+        presenter.setSaving();
+      }
+
       switch (actionType) {
         case UserAction.UPDATE_POINT:
-          presenter.setSaving();
-
           await this.#pointsModel.updatePoint(
             updateType,
             point
@@ -205,8 +218,6 @@ export default class MainPresenter {
           break;
 
         case UserAction.ADD_POINT:
-          presenter.setSaving();
-
           await this.#pointsModel.addPoint(
             updateType,
             point
@@ -214,8 +225,6 @@ export default class MainPresenter {
           break;
 
         case UserAction.DELETE_POINT:
-          presenter.setDeleting();
-
           await this.#pointsModel.deletePoint(
             updateType,
             point
@@ -248,14 +257,12 @@ export default class MainPresenter {
         break;
 
       case UpdateType.MINOR:
-        this.#clearRoute();
-        this.#renderRoute();
-        break;
-
       case UpdateType.MAJOR:
-        this.#currentSortType = SortType.DAY;
-        this.#clearRoute();
-        this.#renderRoute();
+        if (updateType === UpdateType.MAJOR) {
+          this.#currentSortType = SortType.DAY;
+        }
+
+        this.#rerenderRoute();
         break;
     }
   };
@@ -277,11 +284,7 @@ export default class MainPresenter {
     ) {
       remove(this.#pointsListComponent);
 
-      this.#emptyListComponent = new EmptyListView({
-        filterType: this.#filterModel.filter
-      });
-
-      render(this.#emptyListComponent, this.#container);
+      this.#renderEmptyList();
     }
   };
 }

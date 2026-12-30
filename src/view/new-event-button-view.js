@@ -28,12 +28,8 @@ export default class NewEventButtonView extends AbstractView {
     return createNewEventButtonTemplate();
   }
 
-  get disabled() {
-    return this.element.disabled;
-  }
-
-  set disabled(value) {
-    this.element.disabled = value;
+  setDisabled(isDisabled) {
+    this.element.disabled = isDisabled;
   }
 
   #clickHandler = () => {

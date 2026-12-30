@@ -18,11 +18,6 @@ export default class PointsModel extends Observable {
     return this.#points;
   }
 
-  set points(points) {
-    this.#points = [...points];
-    this._notify(UpdateType.MINOR);
-  }
-
   get destinations() {
     return this.#destinations;
   }
@@ -62,15 +57,9 @@ export default class PointsModel extends Observable {
     );
   }
 
-  getOffersByType(type) {
-    return this.#offers.find(
-      (item) => item.type === type
-    )?.offers ?? [];
-  }
-
-  getOffersById(itemsId, type) {
-    return this.getOffersByType(type).filter(
-      (item) => itemsId.includes(item.id)
+  getOffersById(offerIds, type) {
+    return this.#getOffersByType(type).filter(
+      (offer) => offerIds.includes(offer.id)
     );
   }
 
@@ -123,5 +112,11 @@ export default class PointsModel extends Observable {
     );
 
     this._notify(updateType);
+  }
+
+  #getOffersByType(type) {
+    return this.#offers.find(
+      (item) => item.type === type
+    )?.offers ?? [];
   }
 }

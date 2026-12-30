@@ -1,7 +1,8 @@
 import dayjs from 'dayjs';
 import duration from 'dayjs/plugin/duration';
 
-dayjs.extend(duration);
+const DURATION_PART_LENGTH = 2;
+const DURATION_PADDING = '0';
 
 const DateFormat = {
   DAY: 'MMM DD',
@@ -21,6 +22,13 @@ function formatFormDate(value) {
   return value ? dayjs(value).format(DateFormat.FORM) : '';
 }
 
+function padDurationPart(value) {
+  return String(value).padStart(
+    DURATION_PART_LENGTH,
+    DURATION_PADDING
+  );
+}
+
 function getDuration(dateFrom, dateTo) {
   const difference = dayjs(dateTo).diff(dayjs(dateFrom));
   const eventDuration = dayjs.duration(difference);
@@ -29,17 +37,15 @@ function getDuration(dateFrom, dateTo) {
   const hours = eventDuration.hours();
   const minutes = eventDuration.minutes();
 
-  const pad = (value) => String(value).padStart(2, '0');
-
   if (days > 0) {
-    return `${pad(days)}D ${pad(hours)}H ${pad(minutes)}M`;
+    return `${padDurationPart(days)}D ${padDurationPart(hours)}H ${padDurationPart(minutes)}M`;
   }
 
   if (hours > 0) {
-    return `${pad(hours)}H ${pad(minutes)}M`;
+    return `${padDurationPart(hours)}H ${padDurationPart(minutes)}M`;
   }
 
-  return `${pad(minutes)}M`;
+  return `${padDurationPart(minutes)}M`;
 }
 
 function capitalize(value) {
@@ -54,6 +60,8 @@ function escapeHtml(value) {
     .replaceAll('"', '&quot;')
     .replaceAll('\'', '&#39;');
 }
+
+dayjs.extend(duration);
 
 export {
   formatDate,

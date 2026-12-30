@@ -37,20 +37,20 @@ const mainPresenter = new MainPresenter({
   container: tripEventsContainer,
   pointsModel,
   filterModel,
-  onNewPointDestroy: handleNewPointDestroy
+  onNewPointDestroy: newPointDestroyHandler
 });
 
 const newEventButtonComponent = new NewEventButtonView({
-  onClick: handleNewPointButtonClick
+  onClick: newPointButtonClickHandler
 });
 
-function handleNewPointDestroy() {
-  newEventButtonComponent.disabled = false;
+function newPointDestroyHandler() {
+  newEventButtonComponent.setDisabled(false);
 }
 
-function handleNewPointButtonClick() {
+function newPointButtonClickHandler() {
   mainPresenter.createPoint();
-  newEventButtonComponent.disabled = true;
+  newEventButtonComponent.setDisabled(true);
 }
 
 filterPresenter.init();
@@ -58,9 +58,9 @@ mainPresenter.init();
 
 render(newEventButtonComponent, tripMainContainer);
 
-newEventButtonComponent.disabled = true;
+newEventButtonComponent.setDisabled(true);
 
 pointsModel.init().then(() => {
   tripCostPresenter.init();
-  newEventButtonComponent.disabled = pointsModel.isLoadFailed;
+  newEventButtonComponent.setDisabled(pointsModel.isLoadFailed);
 });
